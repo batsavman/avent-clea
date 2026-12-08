@@ -159,6 +159,16 @@
   .toast.visible{transform:translate(-50%,0);opacity:1}
 
   footer{text-align:center;margin-top:28px;color:var(--texte-doux);font-size:.8rem}
+  .reset{
+    position:fixed;z-index:5;top:calc(env(safe-area-inset-top) + 14px);right:14px;
+    width:42px;height:42px;border-radius:50%;cursor:pointer;
+    background:rgba(27,10,14,.75);border:1px solid rgba(212,175,90,.45);color:var(--or);
+    display:flex;align-items:center;justify-content:center;
+    backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
+  }
+  .reset svg{width:20px;height:20px;transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+  .reset.tourne svg{transform:rotate(-360deg)}
+  .reset.arme{border-color:var(--or-clair);box-shadow:0 0 14px rgba(241,215,143,.45)}
 
   @media (prefers-reduced-motion:reduce){
     .porte{transition:none}.case.aujourdhui .porte{animation:none}
@@ -167,6 +177,9 @@
 </head>
 <body>
 <canvas id="neige"></canvas>
+<button class="reset" id="reset" aria-label="Refermer toutes les cases">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 3v5h5"/></svg>
+</button>
 <main>
   <header>
     <div class="petit">Décembre 2026</div>
@@ -192,36 +205,36 @@
 <script>
 /* =====================================================================
    LE CONTENU DES 24 CASES — c'est ici que tu remplis !
-   type : "message", "musique" ou "defi"
+   type : "message", "musique", "defi" ou "bon"
    titre : (optionnel) petite phrase sous la date
    texte : le contenu (tu peux faire des retours à la ligne avec \n)
    lien  : (pour les musiques) lien YouTube / Spotify / Deezer
    ===================================================================== */
 const CASES = {
-  1:  { type:"message", titre:"Pour commencer", texte:"Message du 1er décembre à écrire ici." },
-  2:  { type:"message", texte:"Message du 2 décembre." },
-  3:  { type:"musique", titre:"À écouter fort", texte:"Petit mot sur la musique.", lien:"https://www.youtube.com/" },
-  4:  { type:"message", texte:"Message du 4 décembre." },
-  5:  { type:"defi",    titre:"Défi du jour", texte:"Le défi du 5 décembre." },
-  6:  { type:"message", texte:"Message du 6 décembre." },
-  7:  { type:"message", texte:"Message du 7 décembre." },
-  8:  { type:"message", texte:"Message du 8 décembre." },
-  9:  { type:"musique", texte:"Petit mot sur la musique.", lien:"https://www.youtube.com/" },
-  10: { type:"message", texte:"Message du 10 décembre." },
-  11: { type:"message", texte:"Message du 11 décembre." },
-  12: { type:"defi",    texte:"Le défi du 12 décembre." },
-  13: { type:"message", texte:"Message du 13 décembre." },
-  14: { type:"message", texte:"Message du 14 décembre." },
-  15: { type:"musique", texte:"Petit mot sur la musique.", lien:"https://www.youtube.com/" },
-  16: { type:"message", texte:"Message du 16 décembre." },
-  17: { type:"message", texte:"Message du 17 décembre." },
-  18: { type:"defi",    texte:"Le défi du 18 décembre." },
-  19: { type:"message", texte:"Message du 19 décembre." },
-  20: { type:"message", texte:"Message du 20 décembre." },
-  21: { type:"musique", texte:"Petit mot sur la musique.", lien:"https://www.youtube.com/" },
-  22: { type:"message", texte:"Message du 22 décembre." },
-  23: { type:"defi",    texte:"Le défi du 23 décembre." },
-  24: { type:"message", titre:"Joyeux Noël Clea", texte:"Le dernier message, le plus important ✨" },
+  1:  { type:"message", texte:"Tu es la personne la plus attentionnée que je connaisse Clea." },
+  2:  { type:"message", texte:"J'attends impatiemment notre sortie." },
+  3:  { type:"defi",    texte:"Je vais devoir te relooker le 22 😝" },
+  4:  { type:"musique", texte:"Cette musique, je l'écoute en boucle. Elle me fait en partie penser à toi.", lien:"https://open.spotify.com/track/1jPSw7v7AHP70qxYKzAU8Y" },
+  5:  { type:"message", texte:"Tu es plus mature que Léa (désolé Léa…)" },
+  6:  { type:"message", texte:"Petit rappel du jour : tu mérites autant d'attention que celle que tu donnes aux autres." },
+  7:  { type:"defi",    texte:"Envoie-moi ta tenue d'aujourd'hui en photo. Interdiction de tricher." },
+  8:  { type:"message", texte:"Tu te souviens de nous qui jouons à mon jeu merdique du pingouin ? J'y repense encore et je rigole tout seul." },
+  9:  { type:"musique", texte:"Mets ton casque et écoute celle-là 🎧", lien:"https://open.spotify.com/track/4ZAjBAeUXJtAG0q8QP6t0i" },
+  10: { type:"message", texte:"3 mots pour te décrire : belle, ravissante, HPI." },
+  11: { type:"defi",    texte:"Fais un compliment à quelqu'un qui ne s'y attend pas aujourd'hui." },
+  12: { type:"bon",     texte:"Bon pour une boisson ou un cookie offert par moi, à utiliser quand tu veux.\n(Je m'en souviendrai et je te le rappellerai.)" },
+  13: { type:"message", texte:"Merci d'être là, même quand je suis relou 😅" },
+  14: { type:"defi",    texte:"Envoie-moi ta musique de Noël préférée. Je l'écouterai en pensant à toi 🎄" },
+  15: { type:"musique", texte:"Tiens ma star 🎶", lien:"https://open.spotify.com/track/5PVQwNTCfjo2Pj9VegXkBM" },
+  16: { type:"message", texte:"Le jour où on s'est rencontrés, je pensais que tu étais renfermée et super timide. J'avais tellement tort." },
+  17: { type:"defi",    texte:"Envoie-moi un vocal où tu me dis ce que tu penses vraiment de moi. Pas de blague autorisée." },
+  18: { type:"defi",    texte:"Choisis le film qu'on regarde ensemble pendant les vacances. J'aimerais trop, honnêtement." },
+  19: { type:"message", texte:"Si t'as une mauvaise journée, relis la case 1." },
+  20: { type:"musique", texte:"Je suis encore nostalgique du film Billie Eilish à Barcelone. Écoute cette musique, je la kiffe.", lien:"https://open.spotify.com/track/4SSnFejRGlZikf02HLewEF" },
+  21: { type:"message", texte:"Plus qu'un jour avant le relooking… prépare-toi 😏" },
+  22: { type:"defi",    titre:"Jour J", texte:"C'est l'heure du relooking 😝\nJe t'attends à la gare à 14h." },
+  23: { type:"musique", texte:"Une partie de cette musique me fait tellement penser à toi…\nLa partie qui te ressemble est à 1'04…", lien:"https://open.spotify.com/track/1tBS5CRioR7xKnKca3e7Wv" },
+  24: { type:"message", titre:"Joyeux Noël Clea", texte:"Ça y est… tu as enfin le droit d'ouvrir la lettre ✉️" },
 };
 
 const ANNEE = 2026;
@@ -230,11 +243,10 @@ const ANNEE = 2026;
 const ORDRE = [7,18,3,24,12,1,21,9,15,5,22,14,2,10,19,6,13,23,8,17,4,11,20,16];
 const LARGES = [12]; // cases en format large (2 colonnes)
 
-const ICONES = { message:"✉️", musique:"🎵", defi:"⭐" };
-const LABELS = { message:"Message", musique:"Musique", defi:"Défi" };
+const ICONES = { message:"✉️", musique:"🎵", defi:"⭐", bon:"🎁" };
+const LABELS = { message:"Message", musique:"Musique", defi:"Défi", bon:"Bon pour" };
 
-/* Ajoute ?apercu à l'adresse pour tout débloquer et tester */
-const APERCU = new URLSearchParams(location.search).has("apercu");
+const APERCU = false; // version finale : déblocage jour par jour
 
 function lire(){ try{ return JSON.parse(localStorage.getItem("avent-clea")||"[]"); }catch(e){ return []; } }
 function ecrire(l){ try{ localStorage.setItem("avent-clea", JSON.stringify(l)); }catch(e){} }
@@ -310,6 +322,31 @@ function toast(msg){
   t.textContent = msg; t.classList.add("visible");
   clearTimeout(tt); tt = setTimeout(() => t.classList.remove("visible"), 2200);
 }
+
+/* ====== RÉINITIALISER : referme les cases sans les verrouiller ====== */
+const btnReset = document.getElementById("reset");
+let armeTimer;
+btnReset.addEventListener("click", () => {
+  if (!btnReset.classList.contains("arme")){
+    btnReset.classList.add("arme");
+    toast("Appuie encore pour tout refermer");
+    clearTimeout(armeTimer);
+    armeTimer = setTimeout(() => btnReset.classList.remove("arme"), 2500);
+    return;
+  }
+  clearTimeout(armeTimer);
+  btnReset.classList.remove("arme");
+  btnReset.classList.remove("tourne"); void btnReset.offsetWidth; btnReset.classList.add("tourne");
+  ouvertes = []; ecrire(ouvertes);
+  document.querySelectorAll(".case").forEach(el => maj(el, +el.dataset.jour));
+  toast("Toutes les cases sont refermées ✦");
+});
+btnReset.addEventListener("transitionend", () => {
+  btnReset.querySelector("svg").style.transition = "none";
+  btnReset.classList.remove("tourne");
+  void btnReset.offsetWidth;
+  btnReset.querySelector("svg").style.transition = "";
+});
 
 /* ====== NEIGE ====== */
 (function(){
