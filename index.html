@@ -251,25 +251,20 @@ const APERCU = false; // version finale : déblocage jour par jour
 function lire(){ try{ return JSON.parse(localStorage.getItem("avent-clea")||"[]"); }catch(e){ return []; } }
 function ecrire(l){ try{ localStorage.setItem("avent-clea", JSON.stringify(l)); }catch(e){} }
 
-/* Heures d'ouverture : jusqu'au 10 à minuit, puis une heure surprise différente chaque jour */
-const HEURES = {
-  11:[10,59], 12:[18,36], 13:[21,24], 14:[17,41], 15:[18,22], 16:[11,19], 17:[8,0],
-  18:[19,49], 19:[13,31], 20:[15,30], 21:[10,13], 22:[21,47], 23:[12,31], 24:[13,27]
-};
-function heureDe(j){ return HEURES[j] || [0, 0]; }
-function fmt(j){ const [h, m] = heureDe(j); return h + "h" + String(m).padStart(2, "0"); }
-function ouverture(j){ const [h, m] = heureDe(j); return new Date(ANNEE, 11, j, h, m, 0); }
+const HEURE = 18; // les cases s'ouvrent à 18h
+const DEBUT_18H = 11; // jusqu'au 10 : ouverture à minuit ; à partir du 11 : ouverture à 18h
+function ouverture(j){ return new Date(ANNEE, 11, j, j >= DEBUT_18H ? HEURE : 0, 0, 0); }
 function debloquee(j){ return APERCU || new Date() >= ouverture(j); }
 function decompte(j){
   const now = new Date(), cible = ouverture(j);
   const auj = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const jours = Math.round((new Date(ANNEE, 11, j) - auj) / 86400000);
-  if (jours === 1) return "ça s'ouvre demain… à une heure surprise";
+  if (jours === 1) return `ça s'ouvre demain à ${HEURE}h`;
   if (jours > 1) return `encore ${jours} jours`;
   const ms = cible - now;
   const h = Math.floor(ms / 3600000), m = Math.floor((ms % 3600000) / 60000);
-  if (h >= 1) return `ça s'ouvre à ${fmt(j)}, encore ${h} h ${String(m).padStart(2,"0")}`;
-  if (m >= 1) return `ça s'ouvre à ${fmt(j)}, plus que ${m} min`;
+  if (h >= 1) return `ça s'ouvre à ${HEURE}h, encore ${h} h ${String(m).padStart(2,"0")}`;
+  if (m >= 1) return `ça s'ouvre à ${HEURE}h, plus que ${m} min`;
   return "ça s'ouvre dans quelques secondes";
 }
 
@@ -338,7 +333,7 @@ function toast(msg){
   clearTimeout(tt); tt = setTimeout(() => t.classList.remove("visible"), 2200);
 }
 
-/* Met à jour les cases toutes les 30 s (si l'app reste ouverte au moment de l'ouverture) */
+/* Met à jour les cases toutes les 30 s (si l'app reste ouverte au moment de 18h) */
 setInterval(() => document.querySelectorAll(".case").forEach(el => maj(el, +el.dataset.jour)), 30000);
 
 /* ====== RÉINITIALISER : referme les cases sans les verrouiller ====== */
