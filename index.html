@@ -145,6 +145,7 @@
     display:inline-block;margin-top:20px;padding:12px 22px;border-radius:99px;
     background:var(--or);color:var(--fond);font-weight:700;text-decoration:none;font-size:.95rem
   }
+  .carte .bouton-2{background:none;color:var(--or-clair);border:1px solid rgba(241,215,143,.6);margin-left:6px}
   .fermer{
     position:absolute;top:10px;right:12px;background:none;border:0;color:var(--texte-doux);
     font-size:1.6rem;line-height:1;padding:6px;cursor:pointer
@@ -198,6 +199,7 @@
     <div class="titre" id="titre"></div>
     <p class="texte" id="texte"></p>
     <a class="bouton" id="lien" target="_blank" rel="noopener"></a>
+    <a class="bouton bouton-2" id="lien2" rel="noopener"></a>
   </div>
 </div>
 <div class="toast" id="toast"></div>
@@ -229,12 +231,12 @@ const CASES = {
   16: { type:"message", texte:"Rappel du jour : le jour où on s'est rencontrés, je pensais que tu étais renfermée et super timide. J'avais tellement tort." },
   17: { type:"defi",    texte:"Envoie-moi un vocal où tu me dis ce que tu penses vraiment de moi. Pas de blague autorisée." },
   18: { type:"defi", texte:"Choisis le film qu'on regardera ensemble pendant les vacances. C'est toi qui décides, j'ai pas mon mot à dire." },
-  19: { type:"message", texte:"Rappel du jour : t'as le droit de pas aller bien parfois. Dans ces moments-là, écris-moi, peu importe l'heure." },
+  19: { type:"bon", texte:"Bon pour un bisou, valable n'importe où, n'importe quand. Même devant tout le monde 😏" },
   20: { type:"musique", texte:"Je suis encore nostalgique du film Billie Eilish à Barcelone. Écoute cette musique, je la kiffe.", lien:"https://open.spotify.com/track/4SSnFejRGlZikf02HLewEF" },
-  21: { type:"message", titre:"Veille du Jour J", texte:"Rappel du jour : demain, c'est le relooking. Rendez-vous à la gare à 14h, et pas question de te défiler 😝 Repose-toi bien, tu vas en avoir besoin." },
+  21: { type:"message", titre:"Veille du Jour J", texte:"Rappel du jour : demain, c'est le relooking. Rendez-vous à la gare à 14h, et pas question de te défiler 😝 Prévois un bisou en arrivant. Repose-toi bien, tu vas en avoir besoin." },
   22: { type:"defi", texte:"Raconte-moi le moment que tu as préféré dans notre journée. Juste un, celui que tu garderas." },
   23: { type:"musique", texte:"Une partie de cette musique me fait tellement penser à toi…\nLa partie qui te ressemble est à 1'04…", lien:"https://open.spotify.com/track/1tBS5CRioR7xKnKca3e7Wv" },
-  24: { type:"musique", titre:"Joyeux Noël Clea", texte:"Ça y est… tu as enfin le droit d'ouvrir la lettre ✉️\nMets cette musique pendant que tu la lis.", lien:"https://open.spotify.com/track/3w3y8KPTfNeOKPiqUTakBh" },
+  24: { type:"musique", titre:"Joyeux Noël Clea", texte:"Ça y est… tu as enfin le droit d'ouvrir la lettre ✉️\nMets cette musique pendant que tu la lis.\nPuis approche ton téléphone de l'enveloppe 📡", lien:"https://open.spotify.com/track/0SJvLcLQWvLuq4vb6NukCn", lien2:"https://batsavman.github.io/avent-clea/decodeur.html", texteLien2:"📡 Ouvrir le décodeur" },
 };
 
 const ANNEE = 2026;
@@ -320,6 +322,9 @@ function montrer(j){
   const a = document.getElementById("lien");
   if (c.lien){ a.href = c.lien; a.textContent = "▶ Écouter"; a.style.display = ""; }
   else a.style.display = "none";
+  const a2 = document.getElementById("lien2");
+  if (c.lien2){ a2.href = c.lien2; a2.textContent = c.texteLien2 || "Ouvrir"; a2.style.display = ""; }
+  else a2.style.display = "none";
   voile.classList.add("visible");
 }
 function fermer(){ voile.classList.remove("visible"); }
