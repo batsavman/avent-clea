@@ -160,6 +160,36 @@
   .toast.visible{transform:translate(-50%,0);opacity:1}
 
   footer{text-align:center;margin-top:28px;color:var(--texte-doux);font-size:.8rem}
+
+  /* ====== COMPTEUR "ENSEMBLE DEPUIS" ====== */
+  .ensemble{text-align:center;margin:26px auto 0;display:none}
+  .ensemble.visible{display:block;animation:apparait 1.2s ease both}
+  .ensemble span{display:block;font-family:'Playfair Display',serif;font-style:italic;font-size:.95rem;color:var(--texte-doux);margin-bottom:4px}
+  .ensemble b{font-family:'Playfair Display',serif;font-weight:600;font-size:1.25rem;color:var(--or-clair)}
+  .ensemble .fete{display:none;margin-top:8px;font-size:.72rem;letter-spacing:.28em;text-transform:uppercase;color:var(--fond);
+    background:linear-gradient(180deg,var(--or-clair),var(--or));padding:6px 14px;border-radius:99px;font-weight:700}
+  .ensemble.jour-j b{text-shadow:0 0 16px rgba(241,215,143,.6)}
+  .ensemble.jour-j .fete{display:inline-block;animation:lueurFete 2.4s ease-in-out infinite}
+  @keyframes lueurFete{0%,100%{box-shadow:0 0 0 rgba(241,215,143,0)}50%{box-shadow:0 0 20px rgba(241,215,143,.6)}}
+  @keyframes apparait{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+  /* ====== CASE 25 (secrète) ====== */
+  .case.secrete{grid-column:1/-1;aspect-ratio:auto;height:96px;animation:apparait 1.4s cubic-bezier(.2,.8,.2,1) both}
+  .case.secrete .porte{background:linear-gradient(120deg,#5a1420,#2a0810 45%,#14382a)!important;border-color:rgba(241,215,143,.7)}
+  .case.secrete .num{font-size:clamp(1.6rem,7vw,2.2rem)}
+  .case.secrete .etoile{position:absolute;left:18px;font-size:.8rem;color:var(--or-clair);letter-spacing:.3em}
+  .case.secrete .etoile.d{left:auto;right:26px}
+  .choix25{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+  .choix25 button{font-family:'Nunito',sans-serif;font-weight:700;font-size:.95rem;color:var(--or-clair);cursor:pointer;
+    background:linear-gradient(145deg,var(--porte),var(--porte2));border:1px solid rgba(212,175,90,.5);border-radius:14px;padding:18px 8px;
+    display:flex;flex-direction:column;align-items:center;gap:6px;transition:opacity .5s, transform .5s}
+  .choix25 button:nth-child(2),.choix25 button:nth-child(3){background:linear-gradient(145deg,var(--porte-alt),var(--porte-alt2))}
+  .choix25 button i{font-style:normal;font-size:1.6rem}
+  .choix25 button.part{opacity:0;transform:scale(.8);pointer-events:none}
+  .confirm25{margin-top:16px;font-size:.92rem;color:var(--texte-doux);display:none}
+  .confirm25.visible{display:block}
+  .confirm25 .bouton{margin-top:12px!important}
+  .photo25{display:none;width:100%;border-radius:12px;margin-top:16px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
   .reset{
     position:fixed;z-index:5;top:calc(env(safe-area-inset-top) + 14px);right:14px;
     width:42px;height:42px;border-radius:50%;cursor:pointer;
@@ -188,6 +218,7 @@
     <p class="sous">Une case par jour. Pas de triche 🤫</p>
   </header>
   <section class="grille" id="grille"></section>
+  <div class="ensemble" id="ensemble"><span>Ensemble depuis</span><b id="compteurEnsemble"></b><br><em class="fete" id="fete"></em></div>
   <footer>Fait à la main, pour toi ✦</footer>
 </main>
 
@@ -198,6 +229,9 @@
     <div class="jour" id="jour"></div>
     <div class="titre" id="titre"></div>
     <p class="texte" id="texte"></p>
+    <div class="choix25" id="choix25" style="display:none"></div>
+    <div class="confirm25" id="confirm25"></div>
+    <img class="photo25" id="photo25" alt="">
     <a class="bouton" id="lien" target="_blank" rel="noopener"></a>
     <a class="bouton bouton-2" id="lien2" rel="noopener"></a>
   </div>
@@ -239,6 +273,33 @@ const CASES = {
   24: { type:"musique", titre:"Joyeux Noël Clea", texte:"Ça y est… tu as enfin le droit d'ouvrir la lettre ✉️\nMets cette musique pendant que tu la lis.\nPuis approche ton téléphone de l'enveloppe 📡", lien:"https://open.spotify.com/track/0SJvLcLQWvLuq4vb6NukCn", lien2:"https://batsavman.github.io/avent-clea/decodeur.html", texteLien2:"📡 Ouvrir le décodeur" },
 };
 
+/* =====================================================================
+   CASE 25 (secrète) — apparaît le 25 décembre à 8h.
+   Clea choisit UNE des 4 options, les 3 autres disparaissent pour toujours.
+   La case reste cachée tant que les 4 contenus ne sont pas remplis.
+   ===================================================================== */
+const CASE25 = {
+  bon:     { texte:"" },                 // ex : "Bon pour …"
+  photo:   { texte:"", image:"" },       // image : la photo (intégrée)
+  musique: { texte:"", lien:"" },        // lien : lien Spotify
+  mot:     { texte:"" }                  // ton petit mot
+};
+const OUVERTURE_25 = new Date(2026, 11, 25, 8, 0, 0);
+const OPTIONS25 = [["bon","🎁","Un bon"],["photo","📷","Une photo"],["musique","🎵","Une musique"],["mot","✉️","Un petit mot"]];
+const case25Prete = () => CASE25.bon.texte && CASE25.photo.image && CASE25.musique.lien && CASE25.mot.texte;
+function lireChoix25(){ try{ return localStorage.getItem("avent-clea-25") || ""; }catch(e){ return ""; } }
+function ecrireChoix25(v){ try{ localStorage.setItem("avent-clea-25", v); }catch(e){} }
+
+/* Compteur "Ensemble depuis" + dates à fêter (s'affiche à partir du 24 décembre à 18h) */
+const DEBUT_COUPLE = new Date(2026, 11, 10, 21, 28, 0);
+const AFFICHE_COMPTEUR = new Date(2026, 11, 24, 18, 0, 0);
+const FETES = [
+  [new Date(2027, 0, 10),  "1 mois aujourd'hui ✦"],
+  [new Date(2027, 2, 20),  "100 jours aujourd'hui ✦"],
+  [new Date(2027, 5, 10),  "6 mois aujourd'hui ✦"],
+  [new Date(2027, 11, 10), "1 an aujourd'hui ✦"]
+];
+
 const ANNEE = 2026;
 
 /* Ordre des cases dans la grille (mélangé comme un vrai calendrier) */
@@ -256,7 +317,7 @@ function ecrire(l){ try{ localStorage.setItem("avent-clea", JSON.stringify(l)); 
 const HEURE = 18; // les cases s'ouvrent à 18h
 const DEBUT_18H = 11; // jusqu'au 10 : ouverture à minuit ; à partir du 11 : ouverture à 18h
 function ouverture(j){ return new Date(ANNEE, 11, j, j >= DEBUT_18H ? HEURE : 0, 0, 0); }
-function debloquee(j){ return APERCU || new Date() >= ouverture(j); }
+function debloquee(j){ return j === 25 ? new Date() >= OUVERTURE_25 : (APERCU || new Date() >= ouverture(j)); }
 function decompte(j){
   const now = new Date(), cible = ouverture(j);
   const auj = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -288,6 +349,21 @@ ORDRE.forEach(j => {
   grille.appendChild(el);
 });
 
+/* ----- case 25 ----- */
+function ajouter25(){
+  if (!case25Prete() || new Date() < OUVERTURE_25 || document.querySelector('.case[data-jour="25"]')) return;
+  const el = document.createElement("div");
+  el.className = "case secrete";
+  el.dataset.jour = 25;
+  el.innerHTML = `
+    <div class="interieur">✦</div>
+    <div class="porte"><span class="etoile">✦ ✦</span><span class="num">25</span><span class="etoile d">✦ ✦</span></div>`;
+  el.addEventListener("click", () => clic(el, 25));
+  grille.appendChild(el);
+  maj(el, 25);
+}
+ajouter25();
+
 function maj(el, j){
   const ok = debloquee(j);
   el.classList.toggle("verrou", !ok);
@@ -295,6 +371,7 @@ function maj(el, j){
   const auj = new Date();
   el.classList.toggle("aujourdhui",
     ok && !ouvertes.includes(j) && auj.getFullYear()===ANNEE && auj.getMonth()===11 && auj.getDate()===j);
+  if (j === 25) el.classList.toggle("aujourdhui", !ouvertes.includes(25));
 }
 
 function clic(el, j){
@@ -313,6 +390,9 @@ function clic(el, j){
 
 const voile = document.getElementById("voile");
 function montrer(j){
+  const c25 = document.getElementById("choix25"), cf = document.getElementById("confirm25"), ph = document.getElementById("photo25");
+  c25.style.display = "none"; cf.classList.remove("visible"); ph.style.display = "none";
+  if (j === 25) return montrer25();
   const c = CASES[j] || {};
   document.getElementById("badge").textContent = LABELS[c.type] || "Surprise";
   document.getElementById("jour").textContent = `${j} décembre`;
@@ -327,6 +407,49 @@ function montrer(j){
   else a2.style.display = "none";
   voile.classList.add("visible");
 }
+function montrer25(){
+  const choix = lireChoix25();
+  document.getElementById("jour").textContent = "25 décembre";
+  const t = document.getElementById("titre"); t.style.display = "";
+  document.getElementById("lien").style.display = "none";
+  document.getElementById("lien2").style.display = "none";
+  if (!choix){
+    document.getElementById("badge").textContent = "Case secrète";
+    t.textContent = "Tu pensais qu'il n'y en avait que 24 ?";
+    document.getElementById("texte").textContent = "Choisis-en une seule.\nLes autres disparaîtront pour toujours.";
+    const box = document.getElementById("choix25");
+    box.innerHTML = ""; box.style.display = "";
+    OPTIONS25.forEach(([cle, icone, nom]) => {
+      const b = document.createElement("button");
+      b.innerHTML = `<i>${icone}</i>${nom}`;
+      b.onclick = () => demander25(cle, nom);
+      box.appendChild(b);
+    });
+  } else afficher25(choix);
+  voile.classList.add("visible");
+}
+function demander25(cle, nom){
+  const cf = document.getElementById("confirm25");
+  cf.innerHTML = `Tu choisis <b>${nom.toLowerCase()}</b> ? C'est définitif.<br><a class="bouton" href="#" id="valider25">Oui, celle-là</a>`;
+  cf.classList.add("visible");
+  document.getElementById("valider25").onclick = e => {
+    e.preventDefault();
+    ecrireChoix25(cle);
+    document.querySelectorAll("#choix25 button").forEach((b, i) => { if (OPTIONS25[i][0] !== cle) b.classList.add("part"); });
+    cf.classList.remove("visible");
+    setTimeout(() => { document.getElementById("choix25").style.display = "none"; afficher25(cle); }, 900);
+  };
+}
+function afficher25(cle){
+  const o = CASE25[cle] || {}, nom = (OPTIONS25.find(x => x[0] === cle) || [,,"Surprise"])[2];
+  document.getElementById("badge").textContent = nom;
+  document.getElementById("titre").textContent = "Ton choix du 25";
+  document.getElementById("texte").textContent = o.texte || "";
+  const a = document.getElementById("lien");
+  if (o.lien){ a.href = o.lien; a.textContent = "▶ Écouter"; a.style.display = ""; } else a.style.display = "none";
+  const ph = document.getElementById("photo25");
+  if (o.image){ ph.src = o.image; ph.style.display = "block"; }
+}
 function fermer(){ voile.classList.remove("visible"); }
 document.getElementById("fermer").onclick = fermer;
 voile.addEventListener("click", e => { if (e.target === voile) fermer(); });
@@ -339,7 +462,20 @@ function toast(msg){
 }
 
 /* Met à jour les cases toutes les 30 s (si l'app reste ouverte au moment de 18h) */
-setInterval(() => document.querySelectorAll(".case").forEach(el => maj(el, +el.dataset.jour)), 30000);
+setInterval(() => { ajouter25(); document.querySelectorAll(".case").forEach(el => maj(el, +el.dataset.jour)); }, 30000);
+
+/* ====== COMPTEUR ENSEMBLE ====== */
+function majEnsemble(){
+  const now = new Date(), box = document.getElementById("ensemble");
+  if (now < AFFICHE_COMPTEUR){ box.classList.remove("visible"); return; }
+  box.classList.add("visible");
+  const jours = Math.floor((now - DEBUT_COUPLE) / 86400000);
+  document.getElementById("compteurEnsemble").textContent = `${jours} jour${jours > 1 ? "s" : ""}`;
+  const f = FETES.find(([d]) => d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate());
+  box.classList.toggle("jour-j", !!f);
+  document.getElementById("fete").textContent = f ? f[1] : "";
+}
+majEnsemble(); setInterval(majEnsemble, 30000);
 
 /* ====== RÉINITIALISER : referme les cases sans les verrouiller ====== */
 const btnReset = document.getElementById("reset");
