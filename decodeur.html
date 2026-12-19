@@ -620,7 +620,7 @@ const VERROU      = true;                           // false = pas de verrou (po
 const SIGNATURE_IMG = "";   // ex : "signature.png" (photo de ta vraie signature, fond transparent)
 const PHOTO_IMG     = PHOTO_INTEGREE;  // photo intégrée dans la page   // ex : "photo.jpg" (photo de vous deux)
 const PHOTO_LEGENDE = "nous ♥";
-const REPONSE_LIEN  = "";
+const REPONSE_LIEN  = "sms:";
 const NOTIF_CANAL   = "cb-avent-c27ba3c46ac1";  // canal ntfy (app ntfy sur ton téléphone)
 const NOTIFS        = true;                     // false = pas de notifications   // ex : "sms:+33612345678?&body=..." ou "https://wa.me/33612345678?text=..."
 
@@ -959,7 +959,7 @@ majEnsemble(); setInterval(majEnsemble, 1000);
 $("photomaton").src = PHOTOMATON_INTEGRE;
 if(SIGNATURE_IMG){ $("signatureTexte").style.display="none"; const i=$("signatureImg"); i.src=SIGNATURE_IMG; i.style.display="block"; }
 if(PHOTO_IMG){ $("polaroid").style.display="block"; $("polaroidImg").src=PHOTO_IMG; $("polaroidLegende").textContent=PHOTO_LEGENDE; }
-if(REPONSE_LIEN){ const a=$("reponse"); a.href=REPONSE_LIEN; a.style.display="inline-block"; }
+if(REPONSE_LIEN){ const a=$("reponse"); a.href=REPONSE_LIEN; a.removeAttribute("target"); a.style.display="inline-block"; }
 
 /* claviers */
 saisie.addEventListener("input",()=>{ const v=saisie.value.replace(/\D/g,""); for(const d of v) ajouter(d); saisie.value=""; });
