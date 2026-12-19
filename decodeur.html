@@ -833,12 +833,9 @@ async function transmission(){
   log("> STATUT : EN COUPLE ♥ DEPUIS 10.12","ok"); bip(0,.06,1318,.06);
   await attendre(1300);
   log("> RECONSTRUCTION DE LA LETTRE…","em"); $("statutTx").textContent="RECONSTRUCTION…";
-  await attendre(700);
-  // parasites + glitch
-  parasite(.7); if(navigator.vibrate) navigator.vibrate([40,30,40,30,120]);
-  $("etapeTransmission").classList.add("glitch");
-  await attendre(720);
-  $("etapeTransmission").classList.remove("glitch");
+  await attendre(1100);
+  $("statutTx").textContent="LETTRE RECONSTITUEE ✓"; bip(0,.18,1046,.05); bip(.2,.35,1318,.05);
+  await attendre(900);
   explosion(tuiles);
 }
 
@@ -859,24 +856,14 @@ function preparerLettre(){
 }
 
 function explosion(tuiles){
+  // transition sobre : les cases s'éteignent une à une, puis la lettre apparaît en fondu
   preparerLettre();
-  $("flash").classList.remove("go"); void $("flash").offsetWidth; $("flash").classList.add("go");
-  craquement();
-  // une particule par mot, partant des cases du calendrier
-  const sources=tuiles.map(t=>{ const r=t.getBoundingClientRect(); return {x:r.left+r.width/2, y:r.top+r.height/2}; });
-  tuiles.forEach((t,i)=>setTimeout(()=>t.classList.add("eteinte"), i*12));
-  parts = mots.map((m,i)=>{
-    const s=sources[i%sources.length], a=Math.random()*Math.PI*2, v=2+Math.random()*7;
-    return {x:s.x+(Math.random()-.5)*20, y:s.y+(Math.random()-.5)*20, vx:Math.cos(a)*v, vy:Math.sin(a)*v, mot:m, etat:"libre", t0:0, r:Math.random()*1.4+.9, phase:Math.random()*6};
-  });
-  // quelques étincelles en plus pour l'effet
-  for(let k=0;k<160;k++){ const s=sources[k%24], a=Math.random()*Math.PI*2, v=3+Math.random()*9; parts.push({x:s.x,y:s.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,etat:"etincelle",vie:1,r:Math.random()*1.6+.5}); }
-  if(!animP){ animP=true; requestAnimationFrame(boucleP); }
+  tuiles.forEach((t,i)=>setTimeout(()=>t.classList.add("eteinte"), i*28));
   setTimeout(()=>{
-    montrer("etapeLettre"); $("etapeLettre").scrollTop=0; neigeForte=true;
+    montrer("etapeLettre"); $("etapeLettre").scrollTop=0;
     $("passer").classList.add("visible");
-    setTimeout(ecrire, 1300);
-  }, 900);
+    setTimeout(ecrire, 1200);
+  }, 24*28+500);
 }
 
 let indexEcrit=0, autoScroll=true;
@@ -884,15 +871,20 @@ function ecrire(){
   notifier("Elle lit ta lettre", "La lettre est en train de s'écrire sous ses yeux.", "love_letter");
   extras.filter(e=>e.matches('.monogramme,.date')).forEach((e,i)=>setTimeout(()=>e.classList.add('vu'),i*400));
   extras=extras.filter(e=>!e.matches('.monogramme,.date'));
-  const pas = 26; // ms entre deux mots
-  const lancer=()=>{
+  const pas = 45; // ms entre deux mots
+  const page=$("etapeLettre");
+  const suivant=()=>{
     if(fini) return;
-    const p=parts.find(q=>q.mot===mots[indexEcrit]);
-    if(p){ p.etat="vole"; p.t0=performance.now(); p.x0=p.x; p.y0=p.y; }
+    const m=mots[indexEcrit];
+    m.classList.add("vu"); setTimeout(()=>m.classList.add("pose"),900);
+    dernierMot=m;
     indexEcrit++;
-    if(indexEcrit<mots.length) setTimeout(lancer, pas);
+    if(indexEcrit<mots.length) setTimeout(suivant, pas); else setTimeout(()=>terminer(false), 700);
   };
-  lancer();
+  let dernierMot=null;
+  const suivre=()=>{ if(fini) return; if(autoScroll && dernierMot){ const r=dernierMot.getBoundingClientRect(), cible=page.scrollTop + r.top - innerHeight*.58; if(cible>page.scrollTop) page.scrollTop += (cible-page.scrollTop)*.08; } requestAnimationFrame(suivre); };
+  requestAnimationFrame(suivre);
+  suivant();
 }
 function terminer(instantane){
   if(fini) return; fini=true;
