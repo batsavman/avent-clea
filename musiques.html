@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Les musiques du calendrier</title>
+<meta name="theme-color" content="#0b1a12">
+<link rel="icon" href="icon-180.png">
+<style>
+  :root{--fond:#0b1a12;--vert:#14382a;--rouge:#5a1420;--or:#d4af5a;--or-clair:#f1d78f;--texte:#f5ead6;--doux:#b9ab92}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{min-height:100vh;background:radial-gradient(ellipse at top,#1c4632 0%,var(--fond) 60%);color:var(--texte);
+    font-family:'Nunito',system-ui,-apple-system,sans-serif;padding:34px 18px calc(40px + env(safe-area-inset-bottom))}
+  header{text-align:center;margin-bottom:26px}
+  .sur{font-size:.72rem;letter-spacing:.32em;text-transform:uppercase;color:var(--or)}
+  h1{font-family:'Playfair Display',Georgia,serif;font-weight:600;font-size:2rem;color:var(--or-clair);margin:8px 0 6px}
+  header p{color:var(--doux);font-style:italic;font-family:Georgia,serif}
+  .liste{max-width:480px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+  a.piste{display:flex;align-items:stretch;text-decoration:none;color:inherit;border-radius:16px;overflow:hidden;
+    border:1px solid rgba(212,175,90,.45);background:linear-gradient(120deg,var(--vert),#0f2219);box-shadow:0 8px 24px rgba(0,0,0,.35);
+    transition:transform .2s}
+  a.piste:nth-child(even){background:linear-gradient(120deg,var(--rouge),#2a0810)}
+  a.piste:active{transform:scale(.98)}
+  .num{flex:0 0 64px;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',Georgia,serif;
+    font-size:1.7rem;font-weight:600;color:var(--or-clair);border-right:1px solid rgba(212,175,90,.35);background:rgba(0,0,0,.18)}
+  .infos{flex:1;padding:14px 14px;min-width:0}
+  .titre{font-weight:700;font-size:1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .artiste{color:var(--doux);font-size:.88rem;margin-top:2px}
+  .note{color:var(--or-clair);font-size:.78rem;margin-top:6px;font-style:italic}
+  .lire{flex:0 0 58px;display:flex;align-items:center;justify-content:center}
+  .lire span{width:38px;height:38px;border-radius:50%;background:linear-gradient(180deg,var(--or-clair),var(--or));
+    display:flex;align-items:center;justify-content:center;color:var(--fond);font-size:15px;padding-left:3px}
+  footer{text-align:center;color:var(--doux);font-size:.8rem;margin-top:30px}
+  footer a{color:var(--or-clair)}
+</style>
+</head>
+<body>
+<header>
+  <p class="sur">Calendrier de l'Avent</p>
+  <h1>Les musiques</h1>
+  <p>toutes les musiques des cases, sur YouTube</p>
+</header>
+<main class="liste" id="liste"></main>
+<footer><a href="./">← Retour au calendrier</a></footer>
+<script>
+/* [case, titre, artiste, id YouTube, petite note, date à partir de laquelle la musique apparaît] */
+const MUSIQUES = [
+  [4,  "J'ai rencontré une fille", "Stanislas", "crlRxC2p3aI", ""],
+  [9,  "À quoi elles rêvent ?", "RandJess", "uGpoGAPWXkM", ""],
+  [15, "Ma star", "Kayson", "L-J_kgibTu0", ""],
+  [20, "bury a friend", "Billie Eilish", "HUHC9tYz8ik", ""],
+  [23, "Cette fille-là", "Hipo, Chiloo", "7cF_0vAJISc", "La partie qui te ressemble : vers 1'04 dans le son"],
+  [24, "CONTRADICTION", "Khaly", "YvNQ53dCwAw", "", new Date(2026, 11, 24, 8, 0, 0)],
+  [25, "Extraordinaire", "Fredz", "ECk9BBJutAY", "", new Date(2026, 11, 25, 8, 0, 0), "musique"]
+];
+let choix25 = "";
+try { choix25 = localStorage.getItem("avent-clea-25") || ""; } catch(e) {}
+const liste = document.getElementById("liste");
+const maintenant = new Date();
+MUSIQUES.forEach(([j, titre, artiste, id, note, depuis, siChoix]) => {
+  if (depuis && maintenant < depuis) return;          // pas encore ouverte
+  if (siChoix && choix25 !== siChoix) return;         // case 25 : seulement si c'est son choix
+  const a = document.createElement("a");
+  a.className = "piste";
+  a.href = "https://www.youtube.com/watch?v=" + id;
+  a.target = "_blank"; a.rel = "noopener";
+  a.innerHTML = `<div class="num">${j}</div>
+    <div class="infos"><div class="titre"></div><div class="artiste"></div>${note ? '<div class="note"></div>' : ""}</div>
+    <div class="lire"><span>▶</span></div>`;
+  a.querySelector(".titre").textContent = titre;
+  a.querySelector(".artiste").textContent = artiste;
+  if (note) a.querySelector(".note").textContent = note;
+  liste.appendChild(a);
+});
+</script>
+</body>
+</html>
