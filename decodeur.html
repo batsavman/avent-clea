@@ -631,7 +631,7 @@ addEventListener("resize", dessiner);
 const CODE        = "1012";                         // date de mise en couple
 const CODE_BONUS  = "";  // pas de code bonus                         // vos mois de naissance
 const TEXTE_BONUS = "TEXTE BONUS A DEFINIR";        // défile sur l'écran (majuscules, sans accents)
-const OUVERTURE   = new Date(2026, 11, 24, 18, 0, 0); // la page s'ouvre le 24 décembre à 18h
+const OUVERTURE   = new Date(2026, 11, 24, 8, 0, 0); // la page s'ouvre le 24 décembre à 8h
 const VERROU      = true;                           // false = pas de verrou (pour tester)
 const SIGNATURE_IMG = "";   // ex : "signature.png" (photo de ta vraie signature, fond transparent)
 const PHOTO_IMG     = PHOTO_INTEGREE;  // photo intégrée dans la page   // ex : "photo.jpg" (photo de vous deux)
@@ -1015,7 +1015,7 @@ let neigeForte=false;
 })();
 
 /* ===== démarrage ===== */
-notifier("Clea a scanné le tag", verrouille() ? "La page est encore verrouillée (avant le 24 à 18h)." : "Elle est sur le décodeur.", "satellite_antenna");
+notifier("Clea a scanné le tag", verrouille() ? "La page est encore verrouillée (avant le 24 à 8h)." : "Elle est sur le décodeur.", "satellite_antenna");
 afficher();
 setTimeout(()=>{
   if(verrouille()){
