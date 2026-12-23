@@ -292,7 +292,7 @@ function ecrireChoix25(v){ try{ localStorage.setItem("avent-clea-25", v); }catch
 
 /* Compteur "Ensemble depuis" + dates à fêter (s'affiche à partir du 24 décembre à 18h) */
 const DEBUT_COUPLE = new Date(2026, 11, 10, 21, 28, 0);
-const AFFICHE_COMPTEUR = new Date(2026, 11, 24, 18, 0, 0);
+const AFFICHE_COMPTEUR = new Date(2026, 11, 24, 8, 0, 0);
 const FETES = [
   [new Date(2027, 0, 10),  "1 mois aujourd'hui ✦"],
   [new Date(2027, 2, 20),  "100 jours aujourd'hui ✦"],
@@ -316,18 +316,18 @@ function ecrire(l){ try{ localStorage.setItem("avent-clea", JSON.stringify(l)); 
 
 const HEURE = 18; // les cases s'ouvrent à 18h
 const DEBUT_18H = 11; // jusqu'au 10 : ouverture à minuit ; à partir du 11 : ouverture à 18h
-function ouverture(j){ return new Date(ANNEE, 11, j, j >= DEBUT_18H ? HEURE : 0, 0, 0); }
+function ouverture(j){ return new Date(ANNEE, 11, j, j === 24 ? 8 : (j >= DEBUT_18H ? HEURE : 0), 0, 0); }
 function debloquee(j){ return j === 25 ? new Date() >= OUVERTURE_25 : (APERCU || new Date() >= ouverture(j)); }
 function decompte(j){
   const now = new Date(), cible = ouverture(j);
   const auj = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const jours = Math.round((new Date(ANNEE, 11, j) - auj) / 86400000);
-  if (jours === 1) return `ça s'ouvre demain à ${HEURE}h`;
+  if (jours === 1) return `ça s'ouvre demain à ${cible.getHours()}h`;
   if (jours > 1) return `encore ${jours} jours`;
   const ms = cible - now;
   const h = Math.floor(ms / 3600000), m = Math.floor((ms % 3600000) / 60000);
-  if (h >= 1) return `ça s'ouvre à ${HEURE}h, encore ${h} h ${String(m).padStart(2,"0")}`;
-  if (m >= 1) return `ça s'ouvre à ${HEURE}h, plus que ${m} min`;
+  if (h >= 1) return `ça s'ouvre à ${cible.getHours()}h, encore ${h} h ${String(m).padStart(2,"0")}`;
+  if (m >= 1) return `ça s'ouvre à ${cible.getHours()}h, plus que ${m} min`;
   return "ça s'ouvre dans quelques secondes";
 }
 
