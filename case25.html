@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Case 25 · les autres options</title>
+<meta name="theme-color" content="#0b1a12">
+<link rel="icon" href="icon-180.png">
+<style>
+  :root{--fond:#0b1a12;--vert:#14382a;--rouge:#5a1420;--or:#d4af5a;--or-clair:#f1d78f;--texte:#f5ead6;--doux:#b9ab92}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{min-height:100vh;background:radial-gradient(ellipse at top,#1c4632 0%,var(--fond) 60%);color:var(--texte);
+    font-family:'Nunito',system-ui,-apple-system,sans-serif;padding:34px 18px calc(40px + env(safe-area-inset-bottom))}
+  header{text-align:center;margin-bottom:26px}
+  .sur{font-size:.72rem;letter-spacing:.32em;text-transform:uppercase;color:var(--or)}
+  h1{font-family:'Playfair Display',Georgia,serif;font-weight:600;font-size:2rem;color:var(--or-clair);margin:8px 0 6px}
+  header p{color:var(--doux);font-style:italic;font-family:Georgia,serif}
+  .liste{max-width:480px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+  .carte{border-radius:16px;overflow:hidden;border:1px solid rgba(212,175,90,.45);
+    background:linear-gradient(120deg,var(--vert),#0f2219);box-shadow:0 8px 24px rgba(0,0,0,.35)}
+  .carte:nth-child(even){background:linear-gradient(120deg,var(--rouge),#2a0810)}
+  .tete{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid rgba(212,175,90,.25)}
+  .tete i{font-style:normal;font-size:1.5rem}
+  .tete b{font-size:1.05rem}
+  .badge{margin-left:auto;font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;color:var(--fond);font-weight:800;
+    background:linear-gradient(180deg,var(--or-clair),var(--or));padding:5px 10px;border-radius:99px}
+  .corps{padding:14px 16px 16px;line-height:1.55}
+  .corps img{display:block;width:100%;border-radius:12px}
+  .bouton{display:inline-block;margin-top:12px;padding:11px 20px;border-radius:99px;text-decoration:none;font-weight:800;
+    color:var(--fond);background:linear-gradient(180deg,var(--or-clair),var(--or))}
+  footer{text-align:center;color:var(--doux);font-size:.8rem;margin-top:30px}
+  footer a{color:var(--or-clair)}
+</style>
+</head>
+<body>
+<header>
+  <p class="sur">Case secrète</p>
+  <h1>Les autres options du 25</h1>
+  <p>tu as choisi la photo… voici ce que cachaient les autres</p>
+</header>
+<main class="liste" id="liste"></main>
+<footer><a href="./">← Retour au calendrier</a></footer>
+<script>
+/* Les 3 options que Clea n'a pas choisies (elle a pris la photo) */
+const OPTIONS = [
+  ["🎁", "Un bon", "Bon pour un nouveau photomaton, rien que nous deux. Une bande chacun.", ""],
+  ["🎵", "Une musique", "Extraordinaire, de Fredz. Pour toi 🎶", "https://www.youtube.com/watch?v=ECk9BBJutAY"],
+  ["✉️", "Un petit mot", "Joyeux Noël Cléa, je sais que tu t'attendais pas à cette case et c'était le but. Surtout, n'oublie pas tes différents bons pour qui te restent, si c'est pas déjà fait. Je voulais juste te dire à quel point j'aime être à tes côtés. J'ai adoré toutes nos sorties et nos soirées papote, et je veux continuer comme ça pendant encore longtemps. Voilà, de gros bisous ma princesse HPI adorée, et joyeux Noël.", ""]
+];
+const liste = document.getElementById("liste");
+OPTIONS.forEach(([icone, nom, texte, lien]) => {
+  const c = document.createElement("section");
+  c.className = "carte";
+  c.innerHTML = `<div class="tete"><i>${icone}</i><b>${nom}</b></div><div class="corps"><p></p></div>`;
+  c.querySelector("p").textContent = texte;
+  if (lien){ const a = document.createElement("a"); a.className = "bouton"; a.href = lien; a.target = "_blank"; a.rel = "noopener"; a.textContent = "▶ Écouter sur YouTube"; c.querySelector(".corps").appendChild(a); }
+  liste.appendChild(c);
+});
+</script>
+</body>
+</html>
